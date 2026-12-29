@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabungKu - Tabungan Digital</title>
+<style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: #eef4ff; color: #0f2043; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 480px; background: #fff; min-height: 100vh; position: relative; padding-bottom: 90px; box-shadow: 0 0 40px rgba(0,0,0,.12); }
+  .hidden { display: none !important; }
+  .top { padding: 18px 18px 10px; display: flex; justify-content: space-between; align-items: center; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: #0ea5a4; color: #fff; display: grid; place-items: center; font-weight: 800; cursor: pointer; }
+  .card { background: linear-gradient(135deg, #0b5ed7, #00b4a2); color: #fff; border-radius: 18px; padding: 18px; margin: 14px 18px; }
+  .card h2 { margin: 4px 0; font-size: 28px; }
+  .chip { background: rgba(255,255,255,.25); padding: 5px 10px; border-radius: 20px; font-size: 12px; display: inline-block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 18px; }
+  .item { border: 1px solid #e5e9f2; border-radius: 16px; padding: 14px; cursor: pointer; background: #f8faff; }
+  .item b { display: block; }
+  .item span { font-size: 12px; color: #5b6b8a; }
+  button { border: 0; cursor: pointer; }
+  .btn { width: calc(100% - 36px); margin: 12px 18px; background: #0b5ed7; color: #fff; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 16px; }
+  .btn2 { background: #0ea5a4; }
+  .btn-ghost { background: #fff; color: #0b5ed7; border: 1px solid #0b5ed7; }
+  .input { width: 100%; padding: 13px; border: 1px solid #dbe3f0; border-radius: 12px; margin: 6px 0 12px; outline: none; font-size: 15px; }
+  label { font-size: 13px; font-weight: 700; }
+  .pad { padding: 14px 18px; }
+  .pill { padding: 10px 14px; border-radius: 20px; border: 1px solid #dbe3f0; background: #fff; cursor: pointer; }
+  .pill.active { background: #0b5ed7; color: #fff; border-color: #0b5ed7; }
+  .flex { display: flex; gap: 8px; flex-wrap: wrap; }
+  .box { border: 1px solid #e5e9f2; border-radius: 14px; padding: 14px; margin: 10px 0; }
+  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #eee; display: flex; justify-content: space-around; padding: 10px 0; z-index: 10; }
+  .nav button { background: none; font-size: 12px; color: #64748b; }
+  .nav button.active { color: #0b5ed7; font-weight: 800; }
+  canvas { width: 100%; height: 130px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 95px; background: #0f2043; color: #fff; padding: 11px 18px; border-radius: 20px; font-size: 13px; z-index: 100; }
+  .success { text-align: center; padding: 30px 18px; }
+  .check { width: 80px; height: 80px; border-radius: 50%; background: #d1fae5; color: #059669; font-size: 42px; display: grid; place-items: center; margin: 10px auto; }
+  .badge { background: #fef3c7; padding: 6px 10px; border-radius: 20px; font-size: 12px; }
+  .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 14px; }
+  .login { padding: 28px 20px; text-align: center; }
+  .logo { font-size: 42px; }
+  .small { font-size: 12px; color: #64748b; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; z-index: 200; padding: 16px; }
+  .modal { background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 20px; text-align: left; }
+  .modal h3 { margin: 0 0 6px; }
+  .progress-bg { background: rgba(255,255,255,.3); height: 8px; border-radius: 10px; margin-top: 10px; }
+  .progress-fill { background: #fff; height: 8px; width: 78%; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LOGIN - DESAIN PERTAMA -->
+  <div id="page-login">
+    <div class="login">
+      <div class="logo">💰</div>
+      <h1 style="margin:6px">TABUNGKU</h1>
+      <p class="small">Selamat Datang Kembali! Masuk ke akun TabungKu untuk melanjutkan menabung.</p>
+      <div style="text-align:left; margin-top:18px">
+        <label>Email</label>
+        <input id="email" class="input" value="rina@gmail.com">
+        <label>Kata Sandi</label>
+        <input id="pass" type="password" class="input" value="123456">
+        <div style="display:flex; justify-content:space-between; font-size:13px">
+          <label><input type="checkbox" checked> Ingat saya</label>
+          <a href="#" onclick="toast('Link reset dikirim ke email (simulasi)'); return false;">Lupa Kata Sandi?</a>
+        </div>
+        <button class="btn" onclick="login()">Masuk</button>
+        <p class="small">atau masuk dengan</p>
+        <div class="flex" style="justify-content:center">
+          <button class="pill" onclick="toast('Login sidik jari berhasil (simulasi)')">👆 Sidik Jari</button>
+          <button class="pill" onclick="toast('Login Google berhasil (simulasi)')">G Google</button>
+        </div>
+        <p style="font-size:13px">Belum punya akun? <a href="#" onclick="show('daftar'); return false;">Daftar</a></p>
+        <p class="small">Akun demo: rina@gmail.com / 123456</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAFTAR -->
+  <div id="page-daftar" class="hidden">
+    <div class="login">
+      <div class="logo">✍️</div>
+      <h2>Buat Akun Baru</h2>
+      <p class="small">Isi form di bawah, tanpa popup.</p>
+      <div style="text-align:left">
+        <label>Nama Lengkap</label>
+        <input id="regNama" class="input" placeholder="Contoh: Muhammad Hatta">
+        <label>Email</label>
+        <input id="regEmail" class="input" placeholder="contoh@email.com">
+        <label>Kata Sandi</label>
+        <input id="regPass" type="password" class="input" placeholder="Minimal 4 karakter">
+        <button class="btn" onclick="doDaftar()">Buat Akun</button>
+        <button class="btn btn-ghost" onclick="show('login')">Kembali ke Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BERANDA -->
+  <div id="page-home" class="hidden">
+    <div class="top">
+      <div>
+        <b>Halo, <span id="namaUser">Rina</span> 👋</b>
+        <div class="small">Siap nabung hari ini?</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center">
+        <span style="cursor:pointer" onclick="show('notif')">🔔<span style="color:red">●</span></span>
+        <div class="avatar" onclick="show('profil')">R</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="chip">Saldo Total • <span id="saldoLabel">Rp 12.450.000</span></span>
+      <h2 id="saldoBig">Rp 12.450.000</h2>
+      <div class="small" style="color:#fff">+ Rp 2.350.000 bulan ini • Target tercapai 78%</div>
+      <div class="progress-bg"><div class="progress-fill"></div></div>
+    </div>
+
+    <div class="pad">
+      <b>Grafik Tabungan</b> <span class="badge">6 Bulan Terakhir</span>
+      <canvas id="chart" width="400" height="130"></canvas>
+    </div>
+
+    <div class="pad">
+      <b>Menu Tabungan</b>
+      <div class="grid" style="padding:0; margin-top:10px">
+        <div class="item" onclick="pilih('Pelajar', 3.5)">🎓<b>Tabungan Pelajar</b><span>Bunga 3,5% p.a • Bebas Admin</span></div>
+        <div class="item" onclick="pilih('Masa Depan', 5)">🚀<b>Masa Depan</b><span>Bunga 5,0% p.a</span></div>
+        <div class="item" onclick="pilih('Pendidikan', 4.2)">📚<b>Pendidikan</b><span>Bunga 4,2% p.a</span></div>
+        <div class="item" onclick="pilih('Haji', 4.8)">🕋<b>Haji</b><span>Bunga 4,8% p.a</span></div>
+        <div class="item" onclick="pilih('Darurat', 3)">🛡️<b>Darurat</b><span>Bunga 3,0% p.a</span></div>
+        <div class="item" onclick="pilih('Impian', 4.5)">✈️<b>Impian</b><span>Bunga 4,5% p.a</span></div>
+      </div>
+      <button class="btn btn2" onclick="pilih('Pelajar', 3.5)">+ Nabung Sekarang</button>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="page-detail" class="hidden">
+    <div class="top"><button onclick="show('home')">←</button><b>Detail <span id="detailNama">Pelajar</span></b><span>ⓘ</span></div>
+    <div class="pad">
+      <div class="card">
+        <h3>Tabungan <span class="detailNama2">Pelajar</span></h3>
+        <p style="font-size:13px">Tumbuhkan kebiasaan menabung sejak dini. Bebas biaya admin, laporan kemajuan, auto nabung & reward edukasi.</p>
+        <span class="chip">Bunga <span id="detailBunga">3,5%</span> p.a</span>
+        <span class="chip">Bebas Admin</span>
+      </div>
+      <div class="box">
+        <b>✨ Fitur Benefit</b>
+        <div class="flex" style="margin-top:8px">
+          <span class="badge">📊 Laporan Kemajuan</span>
+          <span class="badge">🤖 Auto Nabung</span>
+          <span class="badge">🎁 Reward Edukasi</span>
+        </div>
+      </div>
+      <div class="box">
+        <b>Simulasi Saldo</b>
+        <div class="row"><span>Nabung per bulan</span><b>Rp 100.000</b></div>
+        <div class="row"><span>Jangka waktu</span><b>12 bulan</b></div>
+        <div class="row"><span>Perkiraan Saldo Akhir</span><b style="color:#0b5ed7">Rp 1.216.900</b></div>
+        <p class="small">Kalkulator: ubah nominal, hasil update otomatis</p>
+        <label>Nominal / bulan (Rp)</label>
+        <input id="simNominal" type="number" class="input" value="100000" oninput="hitungSim()">
+        <label>Bulan</label>
+        <input id="simBulan" type="number" class="input" value="12" oninput="hitungSim()">
+        <b id="simHasil">Perkiraan: Rp 1.216.900</b>
+      </div>
+      <button class="btn" onclick="show('atur')">Mulai Menabung →</button>
+    </div>
+  </div>
+
+  <!-- ATUR -->
+  <div id="page-atur" class="hidden">
+    <div class="top"><button onclick="show('detail')">←</button><b>Atur Tabungan <span class="detailNama2">Pelajar</span></b><span></span></div>
+    <div class="pad">
+      <b>💰 Pilih Nominal Harian</b>
+      <div class="flex" id="nominals">
+        <button class="pill" onclick="setNom(10000, this)">Rp 10.000 /hari</button>
+        <button class="pill active" onclick="setNom(20000, this)">Rp 20.000 /hari</button>
+        <button class="pill" onclick="setNom(50000, this)">Rp 50.000 /hari</button>
+        <button class="pill" onclick="setNom(100000, this)">Rp 100.000 /hari</button>
+      </div>
+      <p><b>📅 Pilih Durasi</b></p>
+      <div class="flex" id="durasis">
+        <button class="pill" onclick="setDur(3, this)">3 bulan</button>
+        <button class="pill active" onclick="setDur(6, this)">6 bulan</button>
+        <button class="pill" onclick="setDur(12, this)">12 bulan</button>
+      </div>
+      <p><b>💳 Metode Pembayaran</b></p>
+      <div class="flex" id="metodes">
+        <button class="pill active" onclick="setMet('Transfer Bank', this)">🏦 Transfer Bank</button>
+        <button class="pill" onclick="setMet('E-Wallet', this)">📱 E-Wallet</button>
+        <button class="pill" onclick="setMet('Virtual Account', this)">🧾 VA</button>
+      </div>
+      <div class="box">
+        <b>Ringkasan Tabungan</b>
+        <div class="row"><span>Tabungan / hari</span><b id="rNom">Rp 20.000</b></div>
+        <div class="row"><span>Durasi</span><b id="rDur">6 bulan • ±180 hari</b></div>
+        <div class="row"><span>Metode</span><b id="rMet">Transfer Bank</b></div>
+        <div class="row"><span>Total Tabungan</span><b id="rTotal" style="color:#0b5ed7">Rp 3.600.000</b></div>
+        <div class="row"><span>Estimasi Bunga</span><b id="rBunga">Rp 63.000</b></div>
+      </div>
+      <button class="btn" onclick="bukaKonfirmasi()">Konfirmasi</button>
+    </div>
+  </div>
+
+  <!-- SUKSES -->
+  <div id="page-sukses" class="hidden">
+    <div class="success">
+      <div class="check">✓</div>
+      <h2>Selamat!</h2>
+      <p><b>Tabungan <span class="detailNama2">Pelajar</span> Aktif</b><br><span class="small">Tabunganmu berhasil dibuat dan setoran pertama sudah tercatat.</span></p>
+      <div class="box" style="text-align:left">
+        <div class="row"><span>Rincian Setor</span><b id="sSetor">Rp 20.000</b></div>
+        <div class="row"><span>Total Saldo</span><b id="sSaldo">Rp 250.000</b></div>
+        <div class="row"><span>Status</span><b style="color:green">● Aktif</b></div>
+      </div>
+      <button class="btn" onclick="show('tabungan')">Lihat Tabungan Saya</button>
+      <button class="btn btn-ghost" onclick="show('home')">Kembali ke Beranda</button>
+    </div>
+  </div>
+
+  <div id="page-tabungan" class="hidden"><div class="pad"><h2>Tabungan Saya</h2><div id="listTabungan"></div><button class="btn" onclick="show('home')">+ Buat Tabungan Baru</button></div></div>
+  <div id="page-transaksi" class="hidden"><div class="pad"><h2>Transaksi</h2><input id="cariTx" class="input" placeholder="Cari transaksi..." oninput="renderTx()"><div id="listTx"></div><div class="box"><b>Tambah Setoran Manual</b><input id="manualNom" type="number" class="input" placeholder="Nominal Rp, contoh 50000"><button class="btn" style="margin:0; width:100%" onclick="tambahSetoran()">+ Tambah Setoran</button></div></div></div>
+  <div id="page-reward" class="hidden"><div class="pad"><h2>🎁 Reward</h2><p>Poin kamu: <b id="poin">350 Poin</b></p><div id="listReward"></div></div></div>
+  <div id="page-profil" class="hidden"><div class="pad"><h2>Profil</h2><div class="avatar" style="width:70px; height:70px; font-size:28px">R</div><p><b id="profilNama">Rina</b><br><span id="profilEmail">rina@gmail.com</span></p><div class="box"><b>Pengaturan</b><p class="small">• Notifikasi: Aktif<br>• Auto Nabung: Aktif<br>• Bahasa: Indonesia</p><button class="btn" style="margin:0; width:100%; background:#ef4444" onclick="bukaLogout()">Keluar</button></div><p class="small">Kelompok 19 - Sistem Informasi Manajemen<br>Angka saldo & bunga hanya contoh desain, bukan layanan bank sungguhan. Jangan bagikan kata sandi / OTP.</p></div></div>
+  <div id="page-notif" class="hidden"><div class="pad"><h2>Notifikasi</h2><div class="box">🎉 Selamat! Tabungan Pelajar kamu aktif.<br><span class="small">Baru saja</span></div><div class="box">💰 Setoran Rp 20.000 berhasil.<br><span class="small">Hari ini</span></div><div class="box">🏆 Kamu dapat 50 poin reward!<br><span class="small">Kemarin</span></div><button class="btn" onclick="show('home')">Kembali</button></div></div>
+
+  <div class="nav" id="nav" style="display:none">
+    <button id="n-home" class="active" onclick="show('home')">🏠<br>Beranda</button>
+    <button id="n-tabungan" onclick="show('tabungan')">💰<br>Tabungan</button>
+    <button id="n-transaksi" onclick="show('transaksi')">🔄<br>Transaksi</button>
+    <button id="n-reward" onclick="show('reward')">🎁<br>Reward</button>
+    <button id="n-profil" onclick="show('profil')">👤<br>Profil</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalKonfirmasi" class="modal-bg hidden">
+  <div class="modal"><h3>Konfirmasi Tabungan?</h3><p id="konfirmasiText" class="small"></p><button class="btn" style="margin:12px 0 6px; width:100%" onclick="konfirmasi()">Ya, Buat Tabungan</button><button class="btn btn-ghost" style="margin:0; width:100%" onclick="tutupModal('modalKonfirmasi')">Batal</button></div>
+</div>
+<div id="modalLogout" class="modal-bg hidden">
+  <div class="modal"><h3>Keluar dari akun?</h3><p class="small">Kamu harus login lagi untuk lanjut menabung.</p><button class="btn" style="margin:12px 0 6px; width:100%; background:#ef4444" onclick="logout()">Ya, Keluar</button><button class="btn btn-ghost" style="margin:0; width:100%" onclick="tutupModal('modalLogout')">Batal</button></div>
+</div>
+
+<script>
+  let state = {
+    nama: 'Rina',
+    email: 'rina@gmail.com',
+    saldo: 12450000,
+    jenis: 'Pelajar',
+    bunga: 3.5,
+    nominal: 20000,
+    durasi: 6,
+    metode: 'Transfer Bank',
+    poin: 350,
+    tabungan: [
+      { nama: 'Pelajar', saldo: 250000, target: 3600000, status: 'Aktif' },
+      { nama: 'Darurat', saldo: 1200000, target: 5000000, status: 'Aktif' }
+    ],
+    tx: [
+      { ket: 'Setoran Awal Pelajar', nom: 20000, tgl: 'Hari ini' },
+      { ket: 'Setoran Harian', nom: 20000, tgl: 'Kemarin' },
+      { ket: 'Bunga Tabungan', nom: 12500, tgl: '1 Des' },
+      { ket: 'Setoran Darurat', nom: 100000, tgl: '28 Nov' }
+    ],
+    rewards: [
+      { nama: 'Voucher Belajar Rp 25.000', poin: 100 },
+      { nama: 'E-Book Keuangan', poin: 150 },
+      { nama: 'Voucher Jajan Rp 50.000', poin: 250 }
+    ]
+  };
+
+  function fmt(n) {
+    return 'Rp ' + Number(n).toLocaleString('id-ID');
+  }
+
+  function toast(m) {
+    let t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = m;
+    document.body.appendChild(t);
+    setTimeout(function() { t.remove(); }, 2500);
+  }
+
+  function tutupModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  function show(p) {
+    let pages = ['login','daftar','home','detail','atur','sukses','tabungan','transaksi','reward','profil','notif'];
+    pages.forEach(function(x) {
+      document.getElementById('page-' + x).classList.toggle('hidden', x !== p);
+    });
+    document.getElementById('nav').style.display = (p === 'login' || p === 'daftar') ? 'none' : 'flex';
+    let navs = ['home','tabungan','transaksi','reward','profil'];
+    navs.forEach(function(x) {
+      let e = document.getElementById('n-' + x);
+      if (e) e.classList.toggle('active', x === p);
+    });
+    if (p === 'tabungan') renderTabungan();
+    if (p === 'transaksi') renderTx();
+    if (p === 'reward') renderReward();
+    window.scrollTo(0, 0);
+    drawChart();
+  }
+
+  function login() {
+    let e = document.getElementById('email').value;
+    let p = document.getElementById('pass').value;
+    if (!e.includes('@')) { toast('Email tidak valid'); return; }
+    if (p.length < 4) { toast('Kata sandi minimal 4 karakter'); return; }
+    state.email = e;
+    state.nama = e.split('@')[0].replace(/[^a-zA-Z]/g, '') || 'Rina';
+    state.nama = state.nama.charAt(0).toUpperCase() + state.nama.slice(1);
+    document.getElementById('namaUser').textContent = state.nama;
+    document.getElementById('profilNama').textContent = state.nama;
+    document.getElementById('profilEmail').textContent = e;
+    toast('Selamat datang, ' + state.nama + '!');
+    show('home');
+  }
+
+  function doDaftar() {
+    let n = document.getElementById('regNama').value.trim();
+    let e = document.getElementById('regEmail').value.trim();
+    let p = document.getElementById('regPass').value;
+    if (!n) { toast('Isi nama dulu'); return; }
+    if (!e.includes('@')) { toast('Email tidak valid'); return; }
+    if (p.length < 4) { toast('Kata sandi minimal 4 karakter'); return; }
+    document.getElementById('email').value = e;
+    document.getElementById('pass').value = p;
+    toast('Akun dibuat! Silakan Masuk');
+    show('login');
+  }
+
+  function bukaLogout() {
+    document.getElementById('modalLogout').classList.remove('hidden');
+  }
+
+  function logout() {
+    tutupModal('modalLogout');
+    show('login');
+    toast('Berhasil keluar');
+  }
+
+  function pilih(jenis, bunga) {
+    state.jenis = jenis;
+    state.bunga = bunga;
+    document.getElementById('detailNama').textContent = jenis;
+    document.querySelectorAll('.detailNama2').forEach(function(el) { el.textContent = jenis; });
+    document.getElementById('detailBunga').textContent = String(bunga).replace('.', ',') + '%';
+    hitungSim();
+    updateRingkasan();
+    show('detail');
+  }
+
+  function hitungSim() {
+    let n = Number(document.getElementById('simNominal').value) || 100000;
+    let b = Number(document.getElementById('simBulan').value) || 12;
+    let total = n * b;
+    let bunga = total * (state.bunga / 100) * (b / 12);
+    document.getElementById('simHasil').textContent = 'Perkiraan: ' + fmt(Math.round(total + bunga)) + ' (pokok ' + fmt(total) + ' + bunga ' + fmt(Math.round(bunga)) + ')';
+  }
+
+  function setNom(v, el) {
+    state.nominal = v;
+    document.querySelectorAll('#nominals .pill').forEach(function(x) { x.classList.remove('active'); });
+    el.classList.add('active');
+    updateRingkasan();
+  }
+
+  function setDur(v, el) {
+    state.durasi = v;
+    document.querySelectorAll('#durasis .pill').forEach(function(x) { x.classList.remove('active'); });
+    el.classList.add('active');
+    updateRingkasan();
+  }
+
+  function setMet(v, el) {
+    state.metode = v;
+    document.querySelectorAll('#metodes .pill').forEach(function(x) { x.classList.remove('active'); });
+    el.classList.add('active');
+    updateRingkasan();
+  }
+
+  function updateRingkasan() {
+    let hari = state.durasi * 30;
+    let total = state.nominal * hari;
+    let bunga = total * (state.bunga / 100) * (state.durasi / 12);
+    document.getElementById('rNom').textContent = fmt(state.nominal);
+    document.getElementById('rDur').textContent = state.durasi + ' bulan • ±' + hari + ' hari';
+    document.getElementById('rMet').textContent = state.metode;
+    document.getElementById('rTotal').textContent = fmt(total);
+    document.getElementById('rBunga').textContent = fmt(Math.round(bunga));
+  }
+
+  function bukaKonfirmasi() {
+    document.getElementById('konfirmasiText').textContent = 'Tabungan ' + state.jenis + ' • ' + fmt(state.nominal) + '/hari • ' + state.durasi + ' bulan • ' + state.metode + ' • Total: ' + fmt(state.nominal * state.durasi * 30);
+    document.getElementById('modalKonfirmasi').classList.remove('hidden');
+  }
+
+  function konfirmasi() {
+    tutupModal('modalKonfirmasi');
+    let total = state.nominal;
+    state.saldo = state.saldo + total;
+    let ex = state.tabungan.find(function(t) { return t.nama === state.jenis; });
+    if (ex) { ex.saldo = ex.saldo + total; }
+    else { state.tabungan.push({ nama: state.jenis, saldo: total, target: state.nominal * state.durasi * 30, status: 'Aktif' }); }
+    state.tx.unshift({ ket: 'Setoran Pertama ' + state.jenis, nom: total, tgl: 'Baru saja' });
+    state.poin = state.poin + 50;
+    document.getElementById('sSetor').textContent = fmt(total);
+    document.getElementById('sSaldo').textContent = fmt(state.saldo);
+    document.getElementById('saldoBig').textContent = fmt(state.saldo);
+    document.getElementById('saldoLabel').textContent = fmt(state.saldo);
+    toast('Tabungan berhasil dibuat! +50 Poin');
+    show('sukses');
+  }
+
+  function renderTabungan() {
+    let html = '';
+    state.tabungan.forEach(function(t) {
+      let p = Math.min(100, Math.round(t.saldo / t.target * 100));
+      html += '<div class="box"><b>' + t.nama + ' • ' + t.status + '</b><div style="display:flex; justify-content:space-between"><span>' + fmt(t.saldo) + '</span><span class="small">Target ' + fmt(t.target) + '</span></div><div style="background:#e5e7eb; height:8px; border-radius:10px; margin-top:8px"><div style="background:#0ea5a4; height:8px; width:' + p + '%; border-radius:10px"></div></div><span class="small">' + p + '% tercapai</span></div>';
+    });
+    document.getElementById('listTabungan').innerHTML = html;
+  }
+
+  function renderTx() {
+    let q = (document.getElementById('cariTx').value || '').toLowerCase();
+    let list = state.tx.filter(function(t) { return t.ket.toLowerCase().includes(q); });
+    let html = '';
+    list.forEach(function(t) {
+      html += '<div class="box" style="display:flex; justify-content:space-between"><span>' + t.ket + '<br><span class="small">' + t.tgl + '</span></span><b style="color:green">+' + fmt(t.nom) + '</b></div>';
+    });
+    document.getElementById('listTx').innerHTML = html || '<p class="small">Tidak ada transaksi.</p>';
+  }
+
+  function tambahSetoran() {
+    let n = Number(document.getElementById('manualNom').value);
+    if (!n || n < 1000) { toast('Minimal setoran Rp 1.000'); return; }
+    state.saldo = state.saldo + n;
+    state.tx.unshift({ ket: 'Setoran Manual ' + state.jenis, nom: n, tgl: 'Baru saja' });
+    document.getElementById('saldoBig').textContent = fmt(state.saldo);
+    document.getElementById('manualNom').value = '';
+    renderTx();
+    toast('Setoran ' + fmt(n) + ' berhasil!');
+  }
+
+  function renderReward() {
+    document.getElementById('poin').textContent = state.poin + ' Poin';
+    let html = '';
+    state.rewards.forEach(function(r, i) {
+      html += '<div class="box" style="display:flex; justify-content:space-between; align-items:center"><span><b>' + r.nama + '</b><br><span class="small">' + r.poin + ' Poin</span></span><button class="pill" onclick="tukar(' + i + ')">Tukar</button></div>';
+    });
+    document.getElementById('listReward').innerHTML = html;
+  }
+
+  function tukar(i) {
+    let r = state.rewards[i];
+    if (state.poin < r.poin) { toast('Poin belum cukup'); return; }
+    state.poin = state.poin - r.poin;
+    renderReward();
+    toast('Berhasil tukar: ' + r.nama);
+  }
+
+  function drawChart() {
+    let c = document.getElementById('chart');
+    if (!c) return;
+    let ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 400, 130);
+    ctx.strokeStyle = '#0b5ed7';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let data = [20, 35, 50, 65, 80, 100];
+    data.forEach(function(v, i) {
+      let x = 20 + i * 70;
+      let y = 120 - v;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#0b5ed7';
+    data.forEach(function(v, i) {
+      ctx.beginPath();
+      ctx.arc(20 + i * 70, 120 - v, 5, 0, 7);
+      ctx.fill();
+    });
+  }
+
+  updateRingkasan();
+  drawChart();
+</script>
+</body>
+</html>
